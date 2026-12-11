@@ -1,0 +1,29 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import PostList from '../../components/PostList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { countTags, getPosts, slugify, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return countTags(posts).map(([tag]) => ({
+    params: { tag: slugify(tag) },
+    props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`Posts about ${tag}.`}>
+  <PageHeader
+    title={`#${tag}`}
+    label={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`}
+  />
+  <PostList posts={posts} />
+</BaseLayout>

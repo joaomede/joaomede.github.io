@@ -1,0 +1,12 @@
+---
+// <Note title="optional">text</Note>: useful extra context, outside the main flow.
+import Callout from './Callout.astro';
+
+interface Props {
+  title?: string;
+}
+---
+
+<Callout kind="note" title={Astro.props.title}>
+  <slot />
+</Callout>

@@ -1,0 +1,41 @@
+---
+import type { Post } from '../lib/posts';
+import FormattedDate from './FormattedDate.astro';
+import TagList from './TagList.astro';
+
+interface Props {
+  posts: Post[];
+  /** Heading level of each post: 3 when the list sits under a page h2. */
+  level?: 2 | 3;
+  /** Number of the first item (the home starts at 02, after the featured post). */
+  start?: number;
+}
+
+const { posts, level = 2, start = 1 } = Astro.props;
+const H = level === 3 ? 'h3' : 'h2';
+---
+
+<ol class="divide-y divide-line border-y border-line">
+  {posts.map((post, i) => (
+    <li class="py-7">
+      <article class="grid grid-cols-[2.5rem_1fr] gap-4 sm:grid-cols-[4rem_1fr]">
+        <span class="font-display text-2xl font-bold text-accent sm:text-4xl" aria-hidden="true">
+          {String(start + i).padStart(2, '0')}
+        </span>
+        <div class="space-y-2">
+          <H class="font-display text-2xl font-bold tracking-tight text-heading sm:text-3xl">
+            <a href={`/blog/${post.id}/`} class="hover:text-accent">
+              {post.data.title}
+            </a>
+          </H>
+          <p class="text-lg text-fg">{post.data.description}</p>
+          <div class="flex flex-wrap items-center gap-3 font-meta text-sm text-muted">
+            <FormattedDate date={post.data.pubDate} />
+            {post.data.draft && <span class="text-accent">draft</span>}
+            <TagList tags={post.data.tags} />
+          </div>
+        </div>
+      </article>
+    </li>
+  ))}
+</ol>

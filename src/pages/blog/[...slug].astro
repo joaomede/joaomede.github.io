@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Decision from '../../components/mdx/Decision.astro';
+import Figure from '../../components/mdx/Figure.astro';
+import Note from '../../components/mdx/Note.astro';
+import Warning from '../../components/mdx/Warning.astro';
+import PostNav from '../../components/PostNav.astro';
+import SeriesBox from '../../components/SeriesBox.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import TagList from '../../components/TagList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, neighbors, readingTime, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, ...neighbors(post, posts) },
+  }));
+}
+
+type Props = { post: Post } & ReturnType<typeof neighbors>;
+
+const { post, previous, next, series, seriesPrevious, seriesNext, related } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, heroImage, heroImageAlt, draft } =
+  post.data;
+const { Content, headings } = await render(post);
+const minutes = readingTime(post);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage={`/og/${post.id}.png`}
+  type="article"
+  post={post}
+>
+  <article class="relative">
+    <header class="mb-12 space-y-4">
+      <p class="font-meta text-xs tracking-wide text-muted uppercase">
+        <FormattedDate date={pubDate} />
+        {updatedDate && (
+          <span>
+            · updated <FormattedDate date={updatedDate} />
+          </span>
+        )}
+        <span> · {minutes} min read</span>
+        {draft && <span class="ml-2 font-semibold text-accent">draft</span>}
+      </p>
+      <h1
+        class="font-display text-4xl font-bold tracking-tighter text-heading sm:text-6xl"
+        data-pagefind-meta="title"
+      >
+        {title}
+      </h1>
+      <p class="text-xl text-muted">{description}</p>
+      <TagList tags={tags} />
+    </header>
+
+    {series && (
+      <div class="mb-10">
+        <SeriesBox series={series} current={post} />
+      </div>
+    )}
+
+    {heroImage && (
+      <Image
+        src={heroImage}
+        alt={heroImageAlt ?? ''}
+        class="mb-10 w-full rounded-lg"
+        widths={[768, 1536]}
+      />
+    )}
+
+    <TableOfContents headings={headings} />
+
+    <div
+      class:list={['prose max-w-none prose-a:underline-offset-2', 'post-body prose-lg']}
+      data-pagefind-body
+    >
+      <Content components={{ Note, Warning, Decision, Figure }} />
+    </div>
+
+    <PostNav
+      previous={series ? seriesPrevious : previous}
+      next={series ? seriesNext : next}
+      inSeries={Boolean(series && (seriesPrevious || seriesNext))}
+      related={related}
+    />
+  </article>
+</BaseLayout>
+
+<script>
+  // Anchor link (#) on each heading of the text, to copy the address of a section.
+  for (const heading of document.querySelectorAll<HTMLElement>('.prose :is(h2, h3, h4)[id]')) {
+    const a = document.createElement('a');
+    a.href = `#${heading.id}`;
+    a.className = 'anchor';
+    a.setAttribute('aria-label', `Link to the section ${heading.textContent ?? ''}`);
+    heading.append(a);
+  }
+</script>

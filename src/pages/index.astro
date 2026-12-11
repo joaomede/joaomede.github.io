@@ -1,0 +1,101 @@
+---
+import FeaturedPost from '../components/FeaturedPost.astro';
+import PostList from '../components/PostList.astro';
+import { GITHUB_URL, LINKEDIN_URL, SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, getSeries } from '../lib/posts';
+
+const posts = await getPosts();
+const [latest, ...earlier] = posts;
+const series = getSeries(posts).slice(0, 3);
+---
+
+<BaseLayout>
+  <section class="mb-14 space-y-4" aria-label="About me">
+    <h1 class="font-display text-5xl font-bold tracking-tighter text-heading sm:text-6xl">
+      {SITE_TITLE}
+    </h1>
+    <p class="font-meta text-sm tracking-wide text-accent">
+      AI Engineer · Data Scientist · System Architect
+    </p>
+    <p class="max-w-2xl text-xl text-fg">
+      I build AI systems end to end: LLM agents and multi-agent workflows, model training with
+      PyTorch and Hugging Face, and the software that puts them to work.
+    </p>
+    <p class="flex flex-wrap gap-x-5 gap-y-2 font-meta text-sm">
+      <a href="/about/" class="text-accent hover:underline">
+        More about me →
+      </a>
+      <a href={GITHUB_URL} class="text-muted hover:text-accent">
+        GitHub
+      </a>
+      <a href={LINKEDIN_URL} class="text-muted hover:text-accent">
+        LinkedIn
+      </a>
+    </p>
+  </section>
+
+  {latest ? (
+    <>
+      <FeaturedPost post={latest} />
+
+      {series.length > 0 && (
+        <section class="mt-12" aria-labelledby="home-series">
+          <div class="mb-4 flex items-baseline justify-between gap-4">
+            <h2 id="home-series" class="font-meta text-xs tracking-widest text-accent uppercase">
+              Series
+            </h2>
+            <a href="/series/" class="font-meta text-xs text-muted hover:text-accent">
+              all →
+            </a>
+          </div>
+          <ul class="grid gap-3 sm:grid-cols-2">
+            {series.map((s) => (
+              <li>
+                <a
+                  href={`/series/${s.slug}/`}
+                  class="flex h-full flex-col rounded-lg border border-line p-4 transition-colors hover:border-accent"
+                >
+                  <span class="font-display font-semibold text-heading">{s.name}</span>
+                  <span class="mt-1 font-meta text-xs text-muted">
+                    {s.posts.length} {s.posts.length === 1 ? 'part' : 'parts'} · latest:{' '}
+                    {s.posts.at(-1)!.data.title}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {earlier.length > 0 && (
+        <section class="mt-12" aria-labelledby="earlier">
+          <h2 id="earlier" class="mb-4 font-meta text-xs tracking-widest text-accent uppercase">
+            Earlier
+          </h2>
+          <PostList posts={earlier} level={3} start={2} />
+          <p class="mt-6 text-right">
+            <a href="/archive/" class="font-meta text-sm text-muted hover:text-accent">
+              Full archive →
+            </a>
+          </p>
+        </section>
+      )}
+    </>
+  ) : (
+    <section class="rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center">
+      <h2 class="font-display text-xl font-semibold text-heading">
+        The first posts are on the way
+      </h2>
+      <p class="mx-auto mt-2 max-w-md text-muted">
+        Subscribe to the feed to know when the first one is out.
+      </p>
+      <a
+        href="/rss.xml"
+        class="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 font-meta text-sm font-medium text-bg transition-opacity hover:opacity-85"
+      >
+        Subscribe via RSS
+      </a>
+    </section>
+  )}
+</BaseLayout>

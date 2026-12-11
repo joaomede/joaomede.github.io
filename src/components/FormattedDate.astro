@@ -1,0 +1,18 @@
+---
+interface Props {
+  date: Date;
+  /** "Nov 28, 2026" instead of "November 28, 2026" (lists with a narrow column). */
+  short?: boolean;
+}
+
+const { date, short = false } = Astro.props;
+
+const text = date.toLocaleDateString('en-US', {
+  day: 'numeric',
+  month: short ? 'short' : 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<time datetime={date.toISOString()}>{text}</time>

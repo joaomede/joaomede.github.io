@@ -1,0 +1,49 @@
+---
+import FormattedDate from '../../components/FormattedDate.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, getSeries, type Series } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  return getSeries(await getPosts()).map((series) => ({
+    params: { series: series.slug },
+    props: { series },
+  }));
+}
+
+interface Props {
+  series: Series;
+}
+
+const { series } = Astro.props;
+const parts = series.posts.length;
+const description = `A series in ${parts} ${parts === 1 ? 'part' : 'parts'}, meant to be read in order.`;
+---
+
+<BaseLayout title={`Series: ${series.name}`} description={description}>
+  <PageHeader title={series.name} description={description} label="Series" />
+  <ol class="divide-y divide-line border-y border-line">
+    {series.posts.map((p, i) => (
+      <li class="flex gap-5 py-5">
+        <span class="w-8 shrink-0 font-display text-2xl font-semibold text-accent">{i + 1}</span>
+        <div class="min-w-0">
+          <a
+            href={`/blog/${p.id}/`}
+            class="font-display text-lg font-semibold text-heading hover:text-accent"
+          >
+            {p.data.title}
+          </a>
+          <p class="mt-1 text-muted">{p.data.description}</p>
+          <p class="mt-2 font-meta text-xs text-muted">
+            <FormattedDate date={p.data.pubDate} />
+          </p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <p class="mt-8 text-sm">
+    <a href="/series/" class="text-accent hover:underline">
+      ← All series
+    </a>
+  </p>
+</BaseLayout>

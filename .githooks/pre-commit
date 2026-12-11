@@ -1,0 +1,21 @@
+#!/bin/sh
+# No ignored files and no secrets in the repository.
+
+# 1. Ignored files (.gitignore or .git/info/exclude) never get in, not even with `git add -f`.
+ignored=$(git diff --cached --name-only --diff-filter=ACMR | git check-ignore --no-index --stdin)
+if [ -n "$ignored" ]; then
+  echo "pre-commit: ignored files in the commit:" >&2
+  echo "$ignored" | sed 's/^/  /' >&2
+  echo "Unstage them with: git restore --staged <file>" >&2
+  exit 1
+fi
+
+# 2. Secrets (keys, tokens, passwords) in the staged changes.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner --log-level warn || {
+    echo "pre-commit: gitleaks found a possible secret. Commit blocked." >&2
+    exit 1
+  }
+else
+  echo "pre-commit: gitleaks is not installed; secret scanning runs only in CI." >&2
+fi

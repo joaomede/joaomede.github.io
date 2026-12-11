@@ -1,0 +1,162 @@
+---
+// Self-hosted variable fonts: Space Grotesk for headings and UI, Newsreader for text,
+// JetBrains Mono for code. Browsers only download the subsets in use (unicode-range).
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource-variable/space-grotesk';
+// The two above-the-fold fonts are preloaded (the same files the CSS above references).
+import bodyFont from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import {
+  GITHUB_URL,
+  LINKEDIN_URL,
+  SITE_DESCRIPTION,
+  SITE_LANG,
+  SITE_LOCALE,
+  SITE_TITLE,
+} from '../consts';
+import type { Post } from '../lib/posts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path of the Open Graph image (e.g. /og/my-post.png). */
+  ogImage?: string;
+  type?: 'website' | 'article';
+  /** On a post page: emits the article metas and the BlogPosting JSON-LD. */
+  post?: Post;
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  ogImage = '/og/index.png',
+  type = 'website',
+  post,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
+const author = {
+  '@type': 'Person',
+  name: SITE_TITLE,
+  url: new URL('/about/', Astro.site).href,
+  sameAs: [GITHUB_URL, LINKEDIN_URL],
+};
+
+// Structured data (schema.org) for search engines.
+const jsonLd = post
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: post.data.title,
+      description: post.data.description,
+      datePublished: post.data.pubDate.toISOString(),
+      dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+      inLanguage: SITE_LANG,
+      keywords: post.data.tags.join(', '),
+      image: ogImageUrl.href,
+      url: canonical.href,
+      mainEntityOfPage: canonical.href,
+      author: author,
+      publisher: author,
+      ...(post.data.series && {
+        isPartOf: { '@type': 'CreativeWorkSeries', name: post.data.series.name },
+      }),
+    }
+  : Astro.url.pathname === '/'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE_TITLE,
+        description: SITE_DESCRIPTION,
+        url: canonical.href,
+        inLanguage: SITE_LANG,
+        author: author,
+      }
+    : undefined;
+---
+
+<!doctype html>
+<html lang={SITE_LANG}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141110" media="(prefers-color-scheme: dark)" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:title" content={title ?? SITE_TITLE} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={SITE_LOCALE} />
+    {post && (
+      <>
+        <meta property="article:published_time" content={post.data.pubDate.toISOString()} />
+        {post.data.updatedDate && (
+          <meta property="article:modified_time" content={post.data.updatedDate.toISOString()} />
+        )}
+        {post.data.tags.map((tag) => (
+          <meta property="article:tag" content={tag} />
+        ))}
+      </>
+    )}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? SITE_TITLE} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? SITE_TITLE} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <!-- Applies the theme before the first paint, so the page does not flash. -->
+    <script is:inline>
+      const saved = localStorage.getItem('theme');
+      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.dataset.pfTheme = dark ? 'dark' : 'light';
+    </script>
+
+    <!-- Search (Pagefind Component UI): its files are generated after `astro build`,
+         so search does not show up in `npm run dev`. -->
+    <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet" />
+    <script is:inline type="module" src="/pagefind/pagefind-component-ui.js"></script>
+  </head>
+  <body class="flex min-h-screen flex-col bg-bg font-body text-fg antialiased">
+    <a
+      href="#content"
+      class="sr-only rounded-md bg-accent px-4 py-2 font-meta text-sm font-semibold text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main
+      id="content"
+      tabindex="-1"
+      class="mx-auto w-full max-w-3xl flex-1 px-5 py-10 outline-none"
+    >
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

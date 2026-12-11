@@ -1,0 +1,62 @@
+---
+// <Decision title="..." context="..." choice="...">the why</Decision>
+// A technical decision record: the problem, what was chosen and why.
+interface Props {
+  title: string;
+  context: string;
+  choice: string;
+  /** Alternatives considered and rejected (optional). */
+  rejected?: string[];
+}
+
+const { title, context, choice, rejected = [] } = Astro.props;
+---
+
+<section
+  class="not-prose my-10 overflow-hidden rounded-lg border border-line bg-surface"
+  aria-label={`Decision: ${title}`}
+>
+  <header class="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line px-5 py-3">
+    <svg
+      class="size-4 text-accent"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 3v12" />
+      <circle cx="18" cy="6" r="3" />
+      <circle cx="6" cy="18" r="3" />
+      <path d="M18 9a9 9 0 0 1-9 9" />
+    </svg>
+    <span class="font-meta text-xs font-semibold tracking-widest text-muted uppercase">
+      Decision
+    </span>
+    <span class="basis-full font-display font-semibold text-heading sm:basis-auto">{title}</span>
+  </header>
+  <dl class="grid gap-x-6 gap-y-3 px-5 py-4 text-sm sm:grid-cols-[7rem_1fr]">
+    <dt class="font-meta text-xs tracking-wide text-muted uppercase sm:pt-0.5">Context</dt>
+    <dd class="text-fg">{context}</dd>
+    <dt class="font-meta text-xs tracking-wide text-muted uppercase sm:pt-0.5">Choice</dt>
+    <dd class="font-semibold text-heading">{choice}</dd>
+    {rejected.length > 0 && (
+      <>
+        <dt class="font-meta text-xs tracking-wide text-muted uppercase sm:pt-0.5">Rejected</dt>
+        <dd class="text-fg">
+          <ul class="list-disc space-y-1 pl-4">
+            {rejected.map((d) => (
+              <li>{d}</li>
+            ))}
+          </ul>
+        </dd>
+      </>
+    )}
+    <dt class="font-meta text-xs tracking-wide text-muted uppercase sm:pt-0.5">Why</dt>
+    <dd class="text-fg [&_a]:text-accent [&_a]:underline [&_code]:font-mono [&_p+p]:mt-2">
+      <slot />
+    </dd>
+  </dl>
+</section>

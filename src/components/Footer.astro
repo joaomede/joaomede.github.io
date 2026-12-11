@@ -1,0 +1,27 @@
+---
+import { GITHUB_URL, LINKEDIN_URL, SITE_TITLE } from '../consts';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-5 py-6 font-meta text-sm text-muted">
+    <span>
+      © {year} {SITE_TITLE}
+    </span>
+    <div class="flex gap-4">
+      <a href="/archive/" class="hover:text-accent">
+        Archive
+      </a>
+      <a href={GITHUB_URL} class="hover:text-accent">
+        GitHub
+      </a>
+      <a href={LINKEDIN_URL} class="hover:text-accent">
+        LinkedIn
+      </a>
+      <a href="/rss.xml" class="hover:text-accent">
+        RSS
+      </a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,16 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  /** Small line above the title (e.g. a post count). */
+  label?: string;
+}
+
+const { title, description, label } = Astro.props;
+---
+
+<section class="mb-12 space-y-3">
+  {label && <p class="font-meta text-xs tracking-widest text-accent uppercase">{label}</p>}
+  <h1 class="font-display text-5xl font-bold tracking-tighter text-heading sm:text-7xl">{title}</h1>
+  {description && <p class="max-w-2xl text-xl text-muted">{description}</p>}
+</section>

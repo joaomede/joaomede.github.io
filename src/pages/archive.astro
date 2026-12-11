@@ -1,0 +1,54 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+const byYear = Map.groupBy(posts, (p) => p.data.pubDate.getUTCFullYear());
+const monthDay = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: '2-digit',
+  timeZone: 'UTC',
+});
+const description = 'Every post, by year.';
+---
+
+<BaseLayout title="Archive" description={description}>
+  <PageHeader
+    title="Archive"
+    description={description}
+    label={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`}
+  />
+  {posts.length === 0 ? (
+    <p class="text-muted">No posts yet.</p>
+  ) : (
+    <div class="space-y-10">
+      {[...byYear].map(([year, list]) => (
+        <section aria-labelledby={`year-${year}`}>
+          <h2
+            id={`year-${year}`}
+            class="mb-3 flex items-baseline gap-3 font-display text-2xl font-semibold text-heading"
+          >
+            {year}
+            <span class="font-meta text-xs font-normal text-muted">{list.length}</span>
+          </h2>
+          <ul class="divide-y divide-line border-y border-line">
+            {list.map((p) => (
+              <li class="flex items-baseline gap-4 py-2.5">
+                <time
+                  datetime={p.data.pubDate.toISOString()}
+                  class="w-14 shrink-0 font-meta text-xs whitespace-nowrap text-muted"
+                >
+                  {monthDay.format(p.data.pubDate)}
+                </time>
+                <a href={`/blog/${p.id}/`} class="text-heading hover:text-accent">
+                  {p.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )}
+</BaseLayout>

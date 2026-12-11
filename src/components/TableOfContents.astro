@@ -1,0 +1,84 @@
+---
+// Table of contents: pinned to the right of the text on wide screens, collapsible above the
+// text on smaller ones. Marks the section being read. Shows up only with 2 or more sections.
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{items.length >= 2 && (
+  <>
+    <details class="mb-10 rounded-lg border border-line bg-surface xl:hidden">
+      <summary class="cursor-pointer px-4 py-3 font-meta text-sm text-heading">
+        On this page
+      </summary>
+      <ol class="space-y-1.5 border-t border-line px-4 py-3 text-sm">
+        {items.map((h) => (
+          <li class:list={[h.depth === 3 && 'pl-4']}>
+            <a href={`#${h.slug}`} class="text-fg hover:text-accent">
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+
+    <nav
+      class="absolute top-0 left-full ml-10 hidden h-full w-56 xl:block"
+      aria-label="On this page"
+    >
+      <div class="sticky top-8">
+        <p class="mb-3 font-meta text-xs tracking-widest text-muted uppercase">On this page</p>
+        <ol class="space-y-2 border-l border-line text-sm" id="toc-side">
+          {items.map((h) => (
+            <li>
+              <a
+                href={`#${h.slug}`}
+                data-section={h.slug}
+                class:list={[
+                  '-ml-px block border-l-2 border-transparent text-muted transition-colors hover:text-heading aria-[current=location]:border-accent aria-[current=location]:text-heading',
+                  h.depth === 2 ? 'pl-3' : 'pl-6',
+                ]}
+              >
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </nav>
+  </>
+)}
+
+<script>
+  // Highlights the visible section in the side table of contents.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('#toc-side a[data-section]')].map((a) => [
+      a.dataset.section!,
+      a,
+    ]),
+  );
+  if (links.size) {
+    const mark = (id: string) => {
+      for (const [section, a] of links) {
+        if (section === id) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible) mark(visible.target.id);
+      },
+      { rootMargin: '0px 0px -70% 0px' },
+    );
+    for (const id of links.keys()) {
+      const heading = document.getElementById(id);
+      if (heading) observer.observe(heading);
+    }
+  }
+</script>

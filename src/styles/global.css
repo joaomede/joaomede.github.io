@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* Dark mode through the .dark class on <html> (set by the theme button). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens: components only use these names (bg-bg, text-accent, font-display...).
+   The values change with the theme (light/dark). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-heading: var(--heading);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-display: var(--f-display);
+  --font-body: var(--f-body);
+  --font-meta: var(--f-meta);
+  --font-mono: var(--f-mono);
+}
+
+/* ---- "Editorial" look: Space Grotesk for headings, Newsreader for text, coral accent --- */
+:root {
+  --f-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --f-body: 'Newsreader Variable', ui-serif, Georgia, serif;
+  --f-meta: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --f-ui: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --bg: #ffffff;
+  --surface: #faf6f3;
+  --fg: #2b2522;
+  --heading: #120f0d;
+  --muted: #776c66;
+  --line: #ebe3dd;
+  --accent: #c2410c;
+  --accent-soft: #ffedd5;
+}
+html.dark {
+  --bg: #141110;
+  --surface: #1d1917;
+  --fg: #e2dad5;
+  --heading: #faf5f2;
+  --muted: #a3978f;
+  --line: #322b28;
+  --accent: #fb923c;
+  --accent-soft: #47190a;
+}
+
+/* Drop cap on the post's first paragraph. */
+.post-body > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.1em 0.12em 0 0;
+  font-family: var(--f-display);
+  font-size: 3.6em;
+  font-weight: 700;
+  line-height: 0.8;
+  color: var(--accent);
+}
+
+/* ---- Common --------------------------------------------------------------------------- */
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Long-form post text: typography colors bound to the tokens (no prose-invert). */
+.prose {
+  --tw-prose-body: var(--fg);
+  --tw-prose-headings: var(--heading);
+  --tw-prose-lead: var(--fg);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--heading);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--heading);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--heading);
+  --tw-prose-th-borders: var(--line);
+  --tw-prose-td-borders: var(--line);
+  font-family: var(--f-body);
+}
+.prose :where(h1, h2, h3, h4):not(:where(.not-prose *)) {
+  font-family: var(--f-display);
+  letter-spacing: -0.01em;
+}
+.prose :where(code):not(:where(pre *, .expressive-code *)) {
+  font-family: var(--f-mono);
+  font-size: 0.875em;
+  font-weight: 500;
+  padding: 0.15em 0.4em;
+  border-radius: 0.3em;
+  background: var(--accent-soft);
+}
+.prose :where(code):not(:where(pre *, .expressive-code *))::before,
+.prose :where(code):not(:where(pre *, .expressive-code *))::after {
+  content: none;
+}
+
+/* Expressive Code blocks bring their own styles: prose must not touch them. */
+.prose :where(.expressive-code) {
+  margin-block: 1.75em;
+}
+.prose :where(.expressive-code pre) {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Search (Pagefind): site colors and font. Its CSS forces very high specificity. */
+html:root {
+  --pf-font: var(--f-ui);
+  --pf-border-radius: 8px;
+  --pf-text: var(--fg);
+  --pf-text-secondary: var(--muted);
+  --pf-text-muted: var(--muted);
+  --pf-background: var(--surface);
+  --pf-border: var(--line);
+  --pf-border-focus: var(--accent);
+  --pf-outline-focus: var(--accent);
+  --pf-mark: var(--accent-soft);
+}
+
+/* No keyboard shortcut on phones: the search button keeps only the magnifier.
+   Pagefind forces high specificity on its selectors, hence the !important. */
+@media (max-width: 639px) {
+  pagefind-modal-trigger .pf-trigger-shortcut {
+    display: none !important;
+  }
+}
+
+/* Anchor link on post headings (added by a script on the post page). */
+.prose .anchor {
+  margin-left: 0.4em;
+  color: var(--muted);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.prose .anchor::before {
+  content: '#';
+}
+.prose :is(h2, h3, h4):hover .anchor,
+.prose .anchor:focus-visible {
+  opacity: 1;
+}
+.prose :is(h2, h3, h4)[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+/* Visible focus on everything reachable by keyboard. */
+:where(a, button, summary, input, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Smooth page transitions (native to the browser, no JavaScript). */
+@view-transition {
+  navigation: auto;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Reduced motion: no animations and no smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

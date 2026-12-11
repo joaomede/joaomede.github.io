@@ -1,0 +1,12 @@
+---
+// <Warning title="optional">text</Warning>: something that goes wrong if the reader ignores it.
+import Callout from './Callout.astro';
+
+interface Props {
+  title?: string;
+}
+---
+
+<Callout kind="warning" title={Astro.props.title}>
+  <slot />
+</Callout>

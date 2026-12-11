@@ -1,0 +1,22 @@
+---
+// <Figure src={image} alt="description" caption="optional text" />
+// An image optimized by Astro, with a caption. `src` comes from an import at the top of the MDX:
+//   import chart from './chart.png';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+---
+
+<figure class="not-prose my-10">
+  <Image src={src} alt={alt} class="w-full rounded-lg border border-line" widths={[768, 1536]} />
+  {caption && (
+    <figcaption class="mt-3 text-center font-meta text-xs text-muted">{caption}</figcaption>
+  )}
+</figure>

@@ -1,0 +1,72 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import { GITHUB_URL, LINKEDIN_URL } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = [
+  {
+    name: 'LangGraph Supervised Quickstart',
+    url: 'https://github.com/joaomede/langgraph-supervised-quickstart',
+    stack: 'Python, LangGraph, OpenAI, Docker',
+    text: 'A minimal, runnable example of the multi-agent supervisor pattern: a supervisor LLM routes each request to a text agent or a data agent through tool handoffs, then writes the final answer.',
+  },
+  {
+    name: 'vue3-json-editor',
+    url: 'https://github.com/joaomede/vue3-json-editor',
+    stack: 'Vue 3, npm',
+    text: 'JSON editor component for Vue 3: view, edit, format and validate JSON in tree, code, form, text and view modes.',
+  },
+  {
+    name: 'vue3-xlsx',
+    url: 'https://github.com/joaomede/vue3-xlsx',
+    stack: 'Vue 3, SheetJS, npm',
+    text: 'Read and create spreadsheets in Vue 3: a Vue wrapper around SheetJS.',
+  },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="João Medeiros: AI engineer, data scientist and system architect."
+>
+  <PageHeader title="About" description="AI Engineer · Data Scientist · System Architect" />
+
+  <div class="prose max-w-none prose-base sm:prose-lg">
+    <p>
+      I build AI systems end to end: LLM agents and multi-agent workflows, model training with
+      PyTorch and Hugging Face, and the software that puts them to work. I hold a postgraduate
+      degree in <strong>Data Science – Analysis and Statistics</strong>, and I bring years of full
+      stack development to it, with attention to testing and clean architecture.
+    </p>
+
+    <h2>Current focus</h2>
+    <ul>
+      <li>AI agents (LangGraph, LangChain)</li>
+      <li>Machine learning (PyTorch, Hugging Face)</li>
+      <li>Generative AI for image, audio and video</li>
+    </ul>
+
+    <h2>Projects</h2>
+  </div>
+
+  <ul class="mt-6 space-y-4">
+    {projects.map((p) => (
+      <li class="rounded-lg border border-line bg-surface p-5">
+        <a href={p.url} class="font-display text-lg font-semibold text-heading hover:text-accent">
+          {p.name}
+        </a>
+        <p class="mt-1 font-meta text-xs text-muted">{p.stack}</p>
+        <p class="mt-2 text-fg">{p.text}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div class="mt-10 prose max-w-none prose-base sm:prose-lg">
+    <h2>Get in touch</h2>
+    <p>
+      Open to collaboration on AI agents, ML pipelines and data-driven applications. You can find me
+      on <a href={LINKEDIN_URL}>LinkedIn</a> and <a href={GITHUB_URL}>GitHub</a>, and follow the
+      blog through <a href="/rss.xml">RSS</a>.
+    </p>
+  </div>
+</BaseLayout>

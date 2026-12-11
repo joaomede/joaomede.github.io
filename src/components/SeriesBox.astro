@@ -1,0 +1,52 @@
+---
+// Series box at the top of a post: the series name, the position and the list of parts.
+import type { Post, Series } from '../lib/posts';
+
+interface Props {
+  series: Series;
+  current: Post;
+}
+
+const { series, current } = Astro.props;
+const position = series.posts.findIndex((p) => p.id === current.id) + 1;
+---
+
+<details class="group rounded-lg border border-line bg-surface" open={series.posts.length <= 4}>
+  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-meta text-sm">
+    <span>
+      <span class="text-muted">Series</span>{' '}
+      <a href={`/series/${series.slug}/`} class="font-semibold text-heading hover:text-accent">
+        {series.name}
+      </a>{' '}
+      <span class="text-muted">
+        · part {position} of {series.posts.length}
+      </span>
+    </span>
+    <svg
+      class="size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6"></path>
+    </svg>
+  </summary>
+  <ol class="space-y-1 border-t border-line px-4 py-3 text-sm">
+    {series.posts.map((p, i) => (
+      <li class="flex gap-3">
+        <span class="w-5 shrink-0 text-right font-meta text-muted">{i + 1}.</span>
+        {p.id === current.id ? (
+          <span class="font-semibold text-heading" aria-current="page">
+            {p.data.title}
+          </span>
+        ) : (
+          <a href={`/blog/${p.id}/`} class="text-fg hover:text-accent">
+            {p.data.title}
+          </a>
+        )}
+      </li>
+    ))}
+  </ol>
+</details>

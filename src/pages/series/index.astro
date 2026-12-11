@@ -1,0 +1,46 @@
+---
+import FormattedDate from '../../components/FormattedDate.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, getSeries } from '../../lib/posts';
+
+const series = getSeries(await getPosts());
+const description = 'Topics told in more than one part, meant to be read in order.';
+---
+
+<BaseLayout title="Series" description={description}>
+  <PageHeader
+    title="Series"
+    description={description}
+    label={`${series.length} ${series.length === 1 ? 'series' : 'series'}`}
+  />
+  {series.length === 0 ? (
+    <p class="text-muted">No series yet.</p>
+  ) : (
+    <ul class="space-y-6">
+      {series.map((s) => (
+        <li class="rounded-lg border border-line bg-surface p-5">
+          <h2 class="font-display text-xl font-semibold text-heading">
+            <a href={`/series/${s.slug}/`} class="hover:text-accent">
+              {s.name}
+            </a>
+          </h2>
+          <p class="mt-1 font-meta text-xs text-muted">
+            {s.posts.length} {s.posts.length === 1 ? 'part' : 'parts'} · since{' '}
+            <FormattedDate date={s.posts[0]!.data.pubDate} />
+          </p>
+          <ol class="mt-4 space-y-1 text-sm">
+            {s.posts.map((p, i) => (
+              <li class="flex gap-3">
+                <span class="w-5 shrink-0 text-right font-meta text-muted">{i + 1}.</span>
+                <a href={`/blog/${p.id}/`} class="text-fg hover:text-accent">
+                  {p.data.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>

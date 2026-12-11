@@ -1,0 +1,44 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+const links = [
+  { href: '/', label: 'Posts' },
+  { href: '/series/', label: 'Series' },
+  { href: '/tags/', label: 'Tags' },
+  { href: '/about/', label: 'About' },
+];
+
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? path === '/' || path.startsWith('/blog/') : path.startsWith(href);
+---
+
+<header class="border-t-4 border-b border-t-accent border-b-line bg-bg">
+  <nav class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4">
+    <!-- Phones: logo and controls on row 1, links on row 2. From sm up, all on one row. -->
+    <a href="/" class="order-1 text-heading" aria-label="joaomede, home">
+      <span class="font-display text-xl font-bold tracking-tight">
+        joaomede<span class="text-accent">.</span>
+      </span>
+    </a>
+    <div class="order-3 flex w-full items-center gap-5 text-sm sm:order-2 sm:ml-auto sm:w-auto">
+      {links.map(({ href, label }) => (
+        <a
+          href={href}
+          class:list={[
+            'font-meta transition-colors hover:text-accent',
+            isActive(href) ? 'font-semibold text-heading' : 'text-muted',
+          ]}
+          aria-current={isActive(href) ? 'page' : undefined}
+        >
+          {label}
+        </a>
+      ))}
+    </div>
+    <div class="order-2 flex items-center gap-3 sm:order-3">
+      <pagefind-modal-trigger compact></pagefind-modal-trigger>
+      <pagefind-modal></pagefind-modal>
+      <ThemeToggle />
+    </div>
+  </nav>
+</header>
