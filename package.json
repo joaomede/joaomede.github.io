@@ -34,7 +34,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.0",
     "astro-expressive-code": "^0.44.4",
-    "satori": "^0.64.3",
+    "satori": "^0.67.1",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
