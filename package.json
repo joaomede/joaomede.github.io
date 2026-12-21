@@ -39,12 +39,12 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "lighthouse": "^13.8.0",
+    "lighthouse": "^13.9.0",
     "pagefind": "^1.6.0",
-    "playwright-core": "^1.66.0",
-    "prettier": "^3.10.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }
